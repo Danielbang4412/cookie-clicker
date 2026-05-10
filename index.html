@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍪 COOKIE CLICKER INFINITY</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    background: linear-gradient(135deg, #f5e6d3 0%, #e8d4b8 100%);
+    font-family: 'Arial', sans-serif;
+    color: #333;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  #game {
+    display: flex;
+    height: 100vh;
+    gap: 20px;
+    padding: 20px;
+  }
+
+  #left {
+    flex: 0 0 350px;
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    overflow-y: auto;
+  }
+
+  #center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+  }
+
+  #right {
+    flex: 0 0 300px;
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    overflow-y: auto;
+  }
+
+  .stats {
+    background: linear-gradient(135deg, #fff9e6 0%, #fffaf0 100%);
+    padding: 15px;
+    border-radius: 12px;
+    border-left: 4px solid #d4a574;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .stat-label {
+    color: #666;
+    font-weight: bold;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .stat-value {
+    color: #d4a574;
+    font-size: 18px;
+    font-weight: bold;
+  }
+
+  h2 {
+    font-size: 18px;
+    color: #333;
+    margin-bottom: 10px;
+    border-bottom: 2px solid #f0d99a;
+    padding-bottom: 8px;
+  }
+
+  #cookie-btn {
+    width: 200px;
+    height: 200px;
+    border: none;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffd699, #d4a574);
+    cursor: pointer;
+    font-size: 80px;
+    transition: all 0.1s;
+    box-shadow: 0 8px 30px rgba(212, 165, 116, 0.4);
+    position: relative;
+  }
+
+  #cookie-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 12px 40px rgba(212, 165, 116, 0.6);
+  }
+
+  #cookie-btn:active {
+    transform: scale(0.95);
+  }
+
+  .popup-number {
+    position: absolute;
+    pointer-events: none;
+    font-weight: bold;
+    font-size: 24px;
+    color: #d4a574;
+    animation: popUp 1s ease-out forwards;
+  }
+
+  @keyframes popUp {
+    from { transform: translateY(0) scale(1); opacity: 1; }
+    to { transform: translateY(-80px) scale(1.5); opacity: 0; }
+  }
+
+  .upgrade {
+    background: linear-gradient(135deg, #fff5e6 0%, #fffaf0 100%);
+    border: 2px solid #e8d4b8;
+    border-radius: 12px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 12px;
+  }
+
+  .upgrade:hover {
+    transform: translateY(-2px);
+    border-color: #d4a574;
+    box-shadow: 0 4px 15px rgba(212, 165, 116, 0.2);
+  }
+
+  .upgrade.affordable {
+    background: linear-gradient(135deg, #e6f7ff 0%, #f0f9ff 100%);
+    border-color: #4db8ff;
+  }
+
+  .upgrade.affordable:hover {
+    border-color: #2a7fbf;
+    box-shadow: 0 4px 15px rgba(42, 127, 191, 0.2);
+  }
+
+  .upgrade-name {
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 4px;
+  }
+
+  .upgrade-cost {
+    color: #666;
+    font-size: 11px;
+  }
+
+  .upgrade.locked {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .upgrade-level {
+    font-size: 10px;
+    color: #999;
+    margin-top: 4px;
+  }
+
+  .combo-bar {
+    background: #f0f0f0;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 10px 0;
+  }
+
+  .combo-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ffd699 0%, #d4a574 100%);
+    transition: width 0.3s;
+  }
+
+  .combo-counter {
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+    color: #d4a574;
+    margin: 8px 0;
+  }
+
+  .achievement {
+    background: linear-gradient(135deg, #fffae6 0%, #fff9f0 100%);
+    border: 2px solid #ffd699;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 12px;
+    margin-bottom: 8px;
+    animation: slideIn 0.4s ease-out;
+  }
+
+  .achievement.locked {
+    opacity: 0.6;
+    border-color: #ddd;
+  }
+
+  @keyframes slideIn {
+    from { transform: translateX(300px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  .achievement-title {
+    font-weight: bold;
+    color: #333;
+  }
+
+  .achievement-desc {
+    font-size: 11px;
+    color: #666;
+    margin-top: 4px;
+  }
+
+  .prestige-btn {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #ffd699 0%, #d4a574 100%);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+  }
+
+  .prestige-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(212, 165, 116, 0.4);
+  }
+
+  .reset-btn {
+    width: 100%;
+    padding: 10px;
+    background: #ff6b6b;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+    font-size: 12px;
+    transition: all 0.2s;
+  }
+
+  .reset-btn:hover {
+    background: #ff5252;
+  }
+
+  .tab-buttons {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 8px;
+    background: #f0f0f0;
+    border: 2px solid #ddd;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: bold;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, #ffd699 0%, #d4a574 100%);
+    color: white;
+    border-color: #d4a574;
+  }
+
+  #upgrades-container, #achievements-container {
+    display: none;
+  }
+
+  #upgrades-container.active, #achievements-container.active {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #d4a574;
+    border-radius: 10px;
+  }
+
+  .multiplier {
+    background: linear-gradient(135deg, #e6f7ff 0%, #f0f9ff 100%);
+    color: #2a7fbf;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+    display: inline-block;
+    margin-left: 4px;
+  }
+
+  .prestige-value {
+    color: #d4a574;
+    font-weight: bold;
+    font-size: 16px;
+  }
+
+  .golden-star {
+    animation: twinkle 1.5s infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+</style>
+</head>
+<body>
+
+<div id="game">
+  <!-- LEFT: STATS -->
+  <div id="left">
+    <h2>📊 STATS</h2>
+    
+    <div class="stats">
+      <div class="stat-label">Cookies</div>
+      <div class="stat-value" id="cookie-count">0</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-label">CPS (Cookies/Sec)</div>
+      <div class="stat-value" id="cps">0</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-label">Combo Multiplier</div>
+      <div class="combo-counter" id="combo-display">1x</div>
+      <div class="combo-bar">
+        <div class="combo-fill" id="combo-bar"></div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-label">Total Clicks</div>
+      <div class="stat-value" id="total-clicks">0</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-label">Prestige Level</div>
+      <div class="stat-value prestige-value" id="prestige-level">0</div>
+    </div>
+
+    <button class="prestige-btn">🌟 PRESTIGE (Reset für +10% Bonus)</button>
+    <button class="reset-btn">⚠️ FACTORY RESET</button>
+  </div>
+
+  <!-- CENTER: MAIN CLICK -->
+  <div id="center">
+    <button id="cookie-btn">🍪</button>
+    <div style="text-align: center; color: #666;">
+      <div style="font-size: 12px;">Click the cookie or press SPACE</div>
+      <div style="font-size: 10px; margin-top: 8px;">Combo: Click rapidly to build multiplier!</div>
+    </div>
+  </div>
+
+  <!-- RIGHT: UPGRADES & ACHIEVEMENTS -->
+  <div id="right">
+    <h2>⭐ SHOP & ACHIEVEMENTS</h2>
+    
+    <div class="tab-buttons">
+      <button class="tab-btn active" data-tab="upgrades">🛒 Upgrades</button>
+      <button class="tab-btn" data-tab="achievements">🏆 Achievements</button>
+    </div>
+
+    <div id="upgrades-container" class="active"></div>
+    <div id="achievements-container"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+const UPGRADES = [
+  { id: 'grandma', name: 'Grandma', cost: 15, baseCPS: 0.1, maxLevel: Infinity },
+  { id: 'farm', name: 'Farm', cost: 100, baseCPS: 1, maxLevel: Infinity },
+  { id: 'factory', name: 'Factory', cost: 500, baseCPS: 10, maxLevel: Infinity },
+  { id: 'rocket', name: 'Rocket', cost: 3000, baseCPS: 100, maxLevel: Infinity },
+  { id: 'ai', name: 'AI Bot', cost: 15000, baseCPS: 1000, maxLevel: Infinity },
+];
+
+const ACHIEVEMENTS = [
+  { id: 'first_click', name: 'First Bite', desc: 'Click the cookie', check: (s) => s.totalClicks >= 1 },
+  { id: 'hundred_cookies', name: 'Cookie Collector', desc: 'Get 100 cookies', check: (s) => s.cookies >= 100 },
+  { id: 'thousand_cookies', name: 'Cookie Hoarder', desc: 'Get 1,000 cookies', check: (s) => s.cookies >= 1000 },
+  { id: 'million_cookies', name: 'Cookie Tycoon', desc: 'Get 1,000,000 cookies', check: (s) => s.cookies >= 1000000 },
+  { id: 'combo_10x', name: 'Combo Master', desc: 'Get 10x combo', check: (s) => s.maxCombo >= 10 },
+  { id: 'combo_50x', name: 'Combo Legend', desc: 'Get 50x combo', check: (s) => s.maxCombo >= 50 },
+  { id: 'cps_100', name: 'Passive Income', desc: 'Get 100 CPS', check: (s) => s.totalCPS >= 100 },
+  { id: 'prestige_1', name: 'Prestige Bronze', desc: 'Prestige once', check: (s) => s.prestigeLevel >= 1 },
+  { id: 'prestige_5', name: 'Prestige Gold', desc: 'Prestige 5 times', check: (s) => s.prestigeLevel >= 5 },
+  { id: 'clicks_1000', name: 'Clicker', desc: 'Make 1,000 clicks', check: (s) => s.totalClicks >= 1000 },
+  { id: 'clicks_10000', name: 'Maniac', desc: 'Make 10,000 clicks', check: (s) => s.totalClicks >= 10000 },
+  { id: 'owned_all', name: 'Full Arsenal', desc: 'Own at least 1 of each upgrade', check: (s) => UPGRADES.every(u => (s.upgradeLevels[u.id] || 0) > 0) },
+];
+
+let state = {
+  cookies: 0,
+  totalClicks: 0,
+  upgradeLevels: {},
+  totalCPS: 0,
+  combo: 1,
+  maxCombo: 1,
+  comboTimeout: null,
+  prestigeLevel: 0,
+  prestigeBonus: 0,
+  unlockedAchievements: new Set(),
+};
+
+function save() {
+  const toSave = {
+    ...state,
+    unlockedAchievements: [...state.unlockedAchievements],
+  };
+  localStorage.setItem('cookie_clicker', JSON.stringify(toSave));
+}
+
+function load() {
+  const data = localStorage.getItem('cookie_clicker');
+  if (data) {
+    const parsed = JSON.parse(data);
+    state = {
+      ...parsed,
+      unlockedAchievements: new Set(parsed.unlockedAchievements || []),
+    };
+  }
+}
+
+function getCookiesByClick() {
+  return 1 * state.combo * (1 + state.prestigeBonus / 100);
+}
+
+function getTotalCPS() {
+  let cps = 0;
+  UPGRADES.forEach(u => {
+    const level = state.upgradeLevels[u.id] || 0;
+    cps += level * u.baseCPS * (1 + state.prestigeBonus / 100);
+  });
+  return cps;
+}
+
+function handleCookieClick() {
+  const gained = getCookiesByClick();
+  state.cookies += gained;
+  state.totalClicks++;
+
+  // Popup animation
+  const btn = document.getElementById('cookie-btn');
+  const popup = document.createElement('div');
+  popup.className = 'popup-number';
+  popup.textContent = `+${Math.round(gained)}`;
+  popup.style.left = Math.random() * 100 + 50 + 'px';
+  popup.style.top = Math.random() * 100 + 50 + 'px';
+  btn.parentElement.appendChild(popup);
+  setTimeout(() => popup.remove(), 1000);
+
+  // Combo system
+  state.combo = Math.min(state.combo + 0.2, 100);
+  state.maxCombo = Math.max(state.maxCombo, state.combo);
+  clearTimeout(state.comboTimeout);
+  state.comboTimeout = setTimeout(() => { state.combo = 1; }, 2000);
+
+  updateUI();
+  checkAchievements();
+  save();
+}
+
+function buyUpgrade(id) {
+  const upgrade = UPGRADES.find(u => u.id === id);
+  if (!upgrade) return;
+
+  const currentLevel = state.upgradeLevels[id] || 0;
+  const cost = upgrade.cost * Math.pow(1.15, currentLevel);
+
+  if (state.cookies >= cost && currentLevel < upgrade.maxLevel) {
+    state.cookies -= cost;
+    state.upgradeLevels[id] = currentLevel + 1;
+    state.totalCPS = getTotalCPS();
+    updateUI();
+    checkAchievements();
+    save();
+  }
+}
+
+function prestige() {
+  if (state.prestigeLevel >= 10) return;
+  state.prestigeLevel++;
+  state.prestigeBonus += 10;
+
+  // Reset but keep prestige
+  state.cookies = 0;
+  state.totalClicks = 0;
+  state.upgradeLevels = {};
+  state.totalCPS = 0;
+  state.combo = 1;
+  state.maxCombo = 1;
+
+  updateUI();
+  save();
+}
+
+function factoryReset() {
+  if (confirm('Are you SURE? This will erase EVERYTHING including prestige!')) {
+    localStorage.removeItem('cookie_clicker');
+    state = {
+      cookies: 0,
+      totalClicks: 0,
+      upgradeLevels: {},
+      totalCPS: 0,
+      combo: 1,
+      maxCombo: 1,
+      comboTimeout: null,
+      prestigeLevel: 0,
+      prestigeBonus: 0,
+      unlockedAchievements: new Set(),
+    };
+    updateUI();
+  }
+}
+
+function checkAchievements() {
+  ACHIEVEMENTS.forEach(ach => {
+    if (!state.unlockedAchievements.has(ach.id) && ach.check(state)) {
+      state.unlockedAchievements.add(ach.id);
+      showAchievementNotif(ach.name);
+    }
+  });
+}
+
+function showAchievementNotif(name) {
+  const notif = document.createElement('div');
+  notif.style.cssText = `
+    position: fixed; top: 20px; right: 20px;
+    background: linear-gradient(135deg, #fffae6, #fff9f0);
+    border: 2px solid #ffd699;
+    border-radius: 8px;
+    padding: 15px 20px;
+    font-weight: bold;
+    z-index: 9999;
+    animation: slideIn 0.4s ease-out;
+  `;
+  notif.textContent = `🏆 ACHIEVEMENT: ${name}`;
+  document.body.appendChild(notif);
+  setTimeout(() => notif.remove(), 3000);
+}
+
+function updateUI() {
+  // Stats
+  document.getElementById('cookie-count').textContent = formatNumber(state.cookies);
+  document.getElementById('cps').textContent = formatNumber(getTotalCPS());
+  document.getElementById('total-clicks').textContent = formatNumber(state.totalClicks);
+  document.getElementById('prestige-level').textContent = state.prestigeLevel;
+  document.getElementById('combo-display').textContent = state.combo.toFixed(1) + 'x';
+  document.getElementById('combo-bar').style.width = (state.combo / 100) * 100 + '%';
+
+  // Upgrades
+  const upgradesContainer = document.getElementById('upgrades-container');
+  upgradesContainer.innerHTML = '';
+  UPGRADES.forEach(u => {
+    const level = state.upgradeLevels[u.id] || 0;
+    const cost = u.cost * Math.pow(1.15, level);
+    const affordable = state.cookies >= cost;
+    const multiplier = Math.pow(1 + state.prestigeBonus / 100, level);
+
+    const div = document.createElement('div');
+    div.className = 'upgrade' + (affordable ? ' affordable' : '');
+    div.innerHTML = `
+      <div class="upgrade-name">${u.name} ${state.prestigeBonus > 0 ? '✨' : ''}</div>
+      <div class="upgrade-cost">Cost: ${formatNumber(cost)} 🍪</div>
+      <div class="upgrade-level">Level: ${level} ${level > 0 ? `<span class="multiplier">+${formatNumber(u.baseCPS * level)}CPS</span>` : ''}</div>
+    `;
+    div.addEventListener('click', () => buyUpgrade(u.id));
+    upgradesContainer.appendChild(div);
+  });
+
+  // Achievements
+  const achievementsContainer = document.getElementById('achievements-container');
+  achievementsContainer.innerHTML = '';
+  ACHIEVEMENTS.forEach(ach => {
+    const unlocked = state.unlockedAchievements.has(ach.id);
+    const div = document.createElement('div');
+    div.className = 'achievement' + (unlocked ? '' : ' locked');
+    div.innerHTML = `
+      <div class="achievement-title">${unlocked ? '⭐' : '🔒'} ${ach.name}</div>
+      <div class="achievement-desc">${ach.desc}</div>
+    `;
+    achievementsContainer.appendChild(div);
+  });
+}
+
+function formatNumber(n) {
+  if (n >= 1e12) return (n / 1e12).toFixed(2) + 'T';
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+  return Math.round(n).toString();
+}
+
+// Auto-increment CPS
+setInterval(() => {
+  const cps = getTotalCPS();
+  state.cookies += cps / 60;
+  document.getElementById('cookie-count').textContent = formatNumber(state.cookies);
+  save();
+}, 1000 / 60);
+
+// Event listeners
+document.getElementById('cookie-btn').addEventListener('click', handleCookieClick);
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') { e.preventDefault(); handleCookieClick(); }
+});
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('upgrades-container').classList.remove('active');
+    document.getElementById('achievements-container').classList.remove('active');
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab + '-container').classList.add('active');
+  });
+});
+
+document.querySelector('.prestige-btn').addEventListener('click', prestige);
+document.querySelector('.reset-btn').addEventListener('click', factoryReset);
+
+// Initialize
+load();
+state.totalCPS = getTotalCPS();
+updateUI();
+</script>
+
+</body>
+</html>
